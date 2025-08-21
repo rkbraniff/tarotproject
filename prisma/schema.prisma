@@ -1,0 +1,115 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String   @id @default(cuid())
+  name          String?
+  email         String?  @unique
+  emailVerified DateTime?
+  image         String?
+  role          Role     @default(CLIENT)
+  accounts      Account[]
+  sessions      Session[]
+  readerProfile ReaderProfile?
+  clientProfile ClientProfile?
+  bookings      Booking[] @relation("UserBookings")
+  readings      Booking[] @relation("ReaderBookings")
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+}
+
+enum Role {
+  ADMIN
+  READER
+  CLIENT
+}
+
+model ReaderProfile {
+  id           String  @id @default(cuid())
+  user         User    @relation(fields: [userId], references: [id])
+  userId       String  @unique
+  bio          String?
+  rateCents    Int     @default(7500)
+  availability Json
+  isActive     Boolean @default(true)
+}
+
+model ClientProfile {
+  id     String @id @default(cuid())
+  user   User   @relation(fields: [userId], references: [id])
+  userId String @unique
+  notes  String?
+}
+
+model Booking {
+  id            String         @id @default(cuid())
+  client        User           @relation("UserBookings", fields: [clientId], references: [id])
+  clientId      String
+  reader        User           @relation("ReaderBookings", fields: [readerId], references: [id])
+  readerId      String
+  start         DateTime
+  end           DateTime
+  status        BookingStatus  @default(PENDING)
+  stripeSession String?
+  session       TarotSession?
+  createdAt     DateTime       @default(now())
+
+  @@unique([readerId, start, end])
+}
+
+enum BookingStatus {
+  PENDING
+  PAID
+  CONFIRMED
+  CANCELED
+  COMPLETED
+}
+
+model TarotSession {
+  id        String  @id @default(cuid())
+  booking   Booking @relation(fields: [bookingId], references: [id])
+  bookingId String  @unique
+  roomName  String
+  recording String?
+  createdAt DateTime @default(now())
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.Text
+  session_state     String?
+  user              User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
