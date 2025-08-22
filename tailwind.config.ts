@@ -39,14 +39,30 @@ const config: Config = {
       },
       fontFamily: {
         display: [
+          'var(--font-display)',
           'Cinzel Decorative',
           'Marcellus SC',
           'ui-serif',
           'Georgia',
           'serif'
         ],
-        serif: ['Cormorant Garamond', 'Radley', 'ui-serif', 'Georgia', 'serif'],
-        sans: ['Inter', 'ui-sans-serif', 'system-ui', 'Segoe UI', 'Arial', 'sans-serif']
+        serif: [
+          'var(--font-serif)',
+          'Cormorant Garamond',
+          'Radley',
+          'ui-serif',
+          'Georgia',
+          'serif'
+        ],
+        sans: [
+          'var(--font-sans)',
+          'Inter',
+          'ui-sans-serif',
+          'system-ui',
+          'Segoe UI',
+          'Arial',
+          'sans-serif'
+        ]
       },
       borderRadius: {
         DEFAULT: '1rem', // rounded-2xl default look
@@ -63,7 +79,9 @@ const config: Config = {
       },
       backgroundImage: {
         'gradient-night': 'linear-gradient(to bottom, #0b1020, #0b1020, #000000)',
-        'gradient-parchment': 'linear-gradient(to bottom, #f5eddc, #efe6cf, #e6dcc3)'
+        'gradient-parchment': 'linear-gradient(to bottom, #f5eddc, #efe6cf, #e6dcc3)',
+        parchment: "url('/textures/parchment.png')",
+        'card-back': "url('/textures/card-back.png')"
       },
       transitionTimingFunction: {
         candle: 'cubic-bezier(0.17, 0.67, 0.3, 1)',

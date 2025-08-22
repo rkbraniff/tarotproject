@@ -9,9 +9,9 @@ const redis = hasUpstash
 
 const limiter = redis ? new Ratelimit({ redis, limiter: Ratelimit.fixedWindow(10, '10 s') }) : null
 
-export async function rateLimit(scope: string, req: NextRequest) {
+export async function rateLimit(scope: string, req: NextRequest | Request) {
   if (!limiter) return { ok: true }
-  const ip = req.headers.get('x-forwarded-for') ?? '127.0.0.1'
+  const ip = (req as any).headers?.get?.('x-forwarded-for') ?? '127.0.0.1'
   const key = `${scope}:${ip}`
   const r = await limiter.limit(key)
   return { ok: r.success }

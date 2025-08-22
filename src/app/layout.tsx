@@ -1,27 +1,54 @@
 import '@/styles/globals.css'
 import { ReactNode } from 'react'
 import { Analytics } from '@vercel/analytics/react'
+import { getServerAuthSession } from '@/lib/auth'
+import { Inter } from 'next/font/google'
+import { Cormorant_Garamond, Marcellus_SC } from 'next/font/google'
+import { SignInDropdown } from '@/components/SignInDropdown'
+
+const inter = Inter({ subsets: ['latin'], variable: '--font-sans', display: 'swap' })
+const cormorant = Cormorant_Garamond({ subsets: ['latin'], weight: ['300','400','500','600','700'], style: ['normal','italic'], variable: '--font-serif', display: 'swap' })
+const marcellus = Marcellus_SC({ subsets: ['latin'], weight: '400', variable: '--font-display', display: 'swap' })
 
 export const metadata = {
   title: "Robert\'s Tarot",
   description: 'Tarot readings with secure booking, payments, and live video sessions.'
 }
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+export default async function RootLayout({ children }: { children: ReactNode }) {
+  const session = await getServerAuthSession()
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" suppressHydrationWarning className={`${inter.variable} ${cormorant.variable} ${marcellus.variable}`}>
       <body className="min-h-screen bg-ink text-lily antialiased">
         <header className="fixed inset-x-0 top-0 z-50 backdrop-blur supports-[backdrop-filter]:bg-black/20">
           <div className="mx-auto max-w-7xl px-4 py-4 flex items-center justify-between">
             <a href="/" className="font-display text-2xl tracking-wide">Robert&apos;s Tarot</a>
             <nav className="hidden md:flex gap-8 text-sm text-moon">
               <a href="/reader" className="hover:text-lily underline decoration-coin/60 underline-offset-8">Readings</a>
-              <a href="/dashboard" className="hover:text-lily">Dashboard</a>
+              {session?.user ? (
+                <a href="/dashboard" className="hover:text-lily">Dashboard</a>
+              ) : null}
+              <a href="/deck" className="hover:text-lily">Deck</a>
               <a href="/style-guide" className="hover:text-lily">Style</a>
-              <a href="/legal/privacy" className="hover:text-lily">Privacy</a>
-              <a href="/legal/terms" className="hover:text-lily">Terms</a>
+              <a href="/privacy" className="hover:text-lily">Privacy</a>
+              <a href="/terms" className="hover:text-lily">Terms</a>
             </nav>
-            <a href="/reader" className="inline-flex items-center rounded-full bg-coin px-4 py-2 text-ink shadow-candle hover:brightness-110">Book</a>
+            <div className="flex items-center gap-2">
+              {session?.user ? (
+                <>
+                  <a href="/dashboard" className="inline-flex items-center rounded-full border border-moon/30 px-4 py-2 text-lily hover:bg-white/5">Account</a>
+                  <form action="/api/auth/signout" method="post">
+                    <button className="inline-flex items-center rounded-full border border-moon/30 px-4 py-2 text-lily hover:bg-white/5">Sign out</button>
+                  </form>
+                </>
+              ) : (
+                <>
+                  <SignInDropdown />
+                  <a href="/signup" className="inline-flex items-center rounded-full border border-moon/30 px-4 py-2 text-lily hover:bg-white/5">Sign up</a>
+                </>
+              )}
+              <a href="/reader" className="inline-flex items-center rounded-full bg-coin px-4 py-2 text-ink shadow-candle hover:brightness-110">Book</a>
+            </div>
           </div>
         </header>
         <main className="mx-auto max-w-7xl px-4 pt-24 pb-12">{children}</main>

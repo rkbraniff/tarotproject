@@ -13,3 +13,24 @@ export const checkoutSchema = z.object({
 })
 
 export type BookingCreateInput = z.infer<typeof bookingCreateSchema>
+
+export const signupSchema = z.object({
+  name: z.string().min(2).max(60),
+  email: z.string().email(),
+  password: z.string().min(8).max(100)
+})
+
+export const loginSchema = z.object({
+  email: z.string().email(),
+  password: z.string().min(8).max(100)
+})
+
+export type SignupInput = z.infer<typeof signupSchema>
+export type LoginInput = z.infer<typeof loginSchema>
+
+export const resetPasswordConfirmSchema = z.object({
+  token: z.string().min(10),
+  password: z.string().min(8).max(100)
+})
+
+export type ResetPasswordConfirmInput = z.infer<typeof resetPasswordConfirmSchema>

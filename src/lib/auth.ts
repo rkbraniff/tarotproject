@@ -31,8 +31,11 @@ export const authOptions: NextAuthOptions = {
         const password = String(credentials.password ?? '')
         if (!email || !password) return null
         const user = await prisma.user.findUnique({ where: { email } })
-        // Credentials flow not enabled yet; return null to disallow login
-        return null
+        if (!user || !(user as any).passwordHash) return null
+        const bcrypt = await import('bcrypt')
+        const ok = await bcrypt.compare(password, (user as any).passwordHash as string)
+        if (!ok) return null
+        return user as any
       }
     })
   ],

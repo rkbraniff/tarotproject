@@ -14,10 +14,10 @@ html, body { background: var(--bg); color: var(--fg); }
   --fg: #0b1020;
 }
 
-/* Typography font-face hints (assumes webfonts provided or via <link>) */
-.font-display { font-family: 'Cinzel Decorative', 'Marcellus SC', ui-serif, Georgia, serif; }
-.font-serif { font-family: 'Cormorant Garamond', 'Radley', ui-serif, Georgia, serif; }
-.font-sans { font-family: 'Inter', ui-sans-serif, system-ui, Segoe UI, Arial, sans-serif; }
+/* Light parchment background utility for sections (non-conflicting name) */
+.bg-parchment-texture { background-image: url('/textures/parchment.png'); background-size: cover; }
+
+/* Fonts are provided via next/font variables on <html> and Tailwind font families. */
 
 /* Utility helpers */
 .starfield { background-image: url('/textures/stars.png'); background-size: cover; opacity: 0.4; mix-blend-mode: screen; }

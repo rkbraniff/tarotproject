@@ -11,6 +11,7 @@ model User {
   id            String   @id @default(cuid())
   name          String?
   email         String?  @unique
+  passwordHash  String?
   emailVerified DateTime?
   image         String?
   role          Role     @default(CLIENT)
@@ -20,8 +21,34 @@ model User {
   clientProfile ClientProfile?
   bookings      Booking[] @relation("UserBookings")
   readings      Booking[] @relation("ReaderBookings")
+  resetTokens   PasswordResetToken[]
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
+}
+
+enum ArcanaType {
+  MAJOR
+  MINOR
+}
+
+enum Suit {
+  WANDS
+  CUPS
+  SWORDS
+  PENTACLES
+}
+
+model TarotCard {
+  id       String     @id @default(cuid())
+  name     String     @unique
+  arcana   ArcanaType
+  suit     Suit?
+  number   Int?
+  rank     String?
+  keywords String[]
+  upright  String?
+  reversed String?
+  image    String?
 }
 
 enum Role {
@@ -112,4 +139,12 @@ model VerificationToken {
   expires    DateTime
 
   @@unique([identifier, token])
+}
+
+model PasswordResetToken {
+  id      String   @id @default(cuid())
+  token   String   @unique
+  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId  String
+  expires DateTime
 }
